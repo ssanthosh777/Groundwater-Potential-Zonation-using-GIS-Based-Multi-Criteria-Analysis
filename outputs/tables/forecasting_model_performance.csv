@@ -1,0 +1,4 @@
+Model,RMSE (m),MAE (m),R2 Score,MAPE (%)
+Random Forest Regressor,0.276,0.206,0.998,4.07
+Gradient Boosting (GBR / XGB),0.284,0.212,0.9979,4.15
+Deep Learning (MLP / Neural Net),0.574,0.446,0.9915,8.39

@@ -1,0 +1,24 @@
+# Python cache & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Raw SRTM DEM tiles (~120 MB; auto-downloaded by step1_download_dem.py)
+data/dem/*.hgt
+data/dem/*.hgt.gz
+
+# Office lock files & redundant duplicate draft
+~$*.docx
+~$*.xlsx
+Villupuram_Groundwater_Research_Paper_Updated.docx
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/

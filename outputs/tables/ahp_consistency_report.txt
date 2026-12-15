@@ -1,0 +1,8 @@
+AHP CONSISTENCY EVALUATION REPORT
+=================================
+Number of Criteria: 6
+Lambda Max: 6.10063
+Consistency Index (CI): 0.02013
+Random Consistency Index (RI): 1.24
+Consistency Ratio (CR): 0.01623 (1.62%)
+Status: SATISFIES Saaty Consistency Threshold (CR < 0.10)

@@ -1,0 +1,7 @@
+,Geomorphology/Geology,Slope,Drainage Density,Land Use / Land Cover,Soil Texture,Rainfall
+Geomorphology/Geology,1.0,2.0,2.0,3.0,4.0,5.0
+Slope,0.5,1.0,2.0,2.0,3.0,4.0
+Drainage Density,0.5,0.5,1.0,2.0,2.0,3.0
+Land Use / Land Cover,0.3333333333333333,0.5,0.5,1.0,2.0,2.0
+Soil Texture,0.25,0.3333333333333333,0.5,0.5,1.0,2.0
+Rainfall,0.2,0.25,0.3333333333333333,0.5,0.5,1.0

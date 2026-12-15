@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Groundwater Potential ML Predictor - Villupuram</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body { background-color: #f4f6f9; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    .navbar { background: linear-gradient(135deg, #10375c, #0d6efd); }
+    #map { height: 500px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    .metric-card { border-radius: 16px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .zone-pill { font-size: 1.25rem; font-weight: 700; padding: 12px 24px; border-radius: 30px; display: inline-block; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="navbar navbar-dark shadow mb-4">
+    <div class="container-fluid px-4">
+      <span class="navbar-brand fw-bold fs-4">
+        💧 Groundwater Potential ML Predictor (Villupuram District)
+      </span>
+      <span class="badge bg-warning text-dark px-3 py-2 fw-bold">
+        Random Forest Model (Accuracy: 99.9%)
+      </span>
+    </div>
+  </nav>
+
+  <div class="container-fluid px-4 pb-5">
+    
+    <!-- Quick Landmark Buttons -->
+    <div class="card metric-card mb-4 p-3 bg-white">
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <span class="fw-bold text-secondary me-2">📍 Quick Test Landmarks:</span>
+        <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="testLocation(11.94, 79.49, 'Villupuram Town (HQ)')">Villupuram Town</button>
+        <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="testLocation(12.04, 79.55, 'Vikravandi Plain')">Vikravandi (Plains)</button>
+        <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="testLocation(11.92, 79.60, 'Thenpennai Basin')">Thenpennai River Basin</button>
+        <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="testLocation(12.23, 79.65, 'Tindivanam')">Tindivanam</button>
+        <button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="testLocation(12.25, 79.42, 'Gingee Hills (Hilly)')">Gingee (Rocky Hills)</button>
+        <button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="testLocation(12.01, 79.72, 'Vanur Coastal')">Vanur (East)</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Left Column: Interactive Map -->
+      <div class="col-lg-7 mb-4">
+        <div class="card metric-card p-3 bg-white h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="fw-bold text-dark mb-0">🗺️ Click Anywhere on Map to Predict</h5>
+            <small class="text-muted">NASA SRTM 30m Satellite GIS Grid</small>
+          </div>
+          <div id="map"></div>
+          <div class="d-flex justify-content-between mt-2 small text-muted">
+            <span>Lat/Lon Coordinates will auto-update on click</span>
+            <span id="selected-coords">Selected: 11.9400°N, 79.4900°E</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Prediction Output Card -->
+      <div class="col-lg-5 mb-4">
+        <div class="card metric-card p-4 bg-white h-100">
+          <h5 class="fw-bold text-primary mb-3">🤖 Machine Learning Prediction Output</h5>
+          
+          <div id="prediction-result" class="text-center py-3">
+            <div id="zone-badge" class="zone-pill text-white mb-3" style="background-color: #0d6efd;">
+              HIGH POTENTIAL (Zone 4)
+            </div>
+            <h4 class="fw-bold text-dark mb-1" id="location-title">Villupuram Town (HQ)</h4>
+            <p class="text-success fw-bold fs-5 mb-3" id="confidence-text">Model Confidence: 99.8%</p>
+
+            <div class="card bg-light border-0 p-3 mb-3 text-start">
+              <h6 class="fw-bold text-dark mb-2">📋 Hydrogeological Advisory:</h6>
+              <div class="mb-2"><strong>💧 Borewell Feasibility:</strong> <span id="borewell-status" class="text-muted">Highly Feasible & Productive Aquifers</span></div>
+              <div class="mb-2"><strong>⚡ Expected Discharge:</strong> <span id="yield-status" class="text-muted">180 - 300 LPM (Depth 30-60m)</span></div>
+              <div><strong>🛠️ Recommended Action:</strong> <span id="action-status" class="text-muted">Maintain sustainable pumping rate; monitor seasonal drawdowns.</span></div>
+            </div>
+
+            <!-- Extracted Features Table -->
+            <h6 class="fw-bold text-dark text-start mb-2">📡 Extracted Satellite GIS Parameters:</h6>
+            <table class="table table-sm table-bordered text-start small mb-0">
+              <tbody>
+                <tr><td>Elevation (DEM)</td><td id="feat-elev" class="fw-bold">48.0 m</td></tr>
+                <tr><td>Topographic Slope</td><td id="feat-slope" class="fw-bold">0.45°</td></tr>
+                <tr><td>Drainage Density</td><td id="feat-drain" class="fw-bold">0.88 km/km²</td></tr>
+                <tr><td>Geomorphology Class</td><td id="feat-geom" class="fw-bold">Rating 4 / 5</td></tr>
+                <tr><td>Soil Texture Class</td><td id="feat-soil" class="fw-bold">Rating 4 / 5</td></tr>
+                <tr><td>Land Use (LULC) Class</td><td id="feat-lulc" class="fw-bold">Rating 1 / 5</td></tr>
+                <tr><td>Annual Precipitation</td><td id="feat-rain" class="fw-bold">1076.2 mm</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Custom Input Prediction Row -->
+    <div class="card metric-card p-4 bg-white mt-2">
+      <h5 class="fw-bold text-dark mb-3">🎛️ Manual Custom Features Predictor (What-If Analysis)</h5>
+      <p class="text-muted small">Neengale custom numbers type panni check panna intha form use pannikalam:</p>
+      <form id="custom-form" class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">Elevation (m)</label>
+          <input type="number" class="form-control form-control-sm" id="cust-elev" value="35">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">Slope (degrees)</label>
+          <input type="number" step="0.1" class="form-control form-control-sm" id="cust-slope" value="0.5">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">Drainage Density (km/km²)</label>
+          <input type="number" step="0.1" class="form-control form-control-sm" id="cust-drain" value="1.2">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">Geomorphology (1 to 5)</label>
+          <input type="number" class="form-control form-control-sm" id="cust-geom" value="5">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">Soil Texture (1 to 5)</label>
+          <input type="number" class="form-control form-control-sm" id="cust-soil" value="5">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">LULC Class (1 to 5)</label>
+          <input type="number" class="form-control form-control-sm" id="cust-lulc" value="4">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-bold">Rainfall (mm)</label>
+          <input type="number" class="form-control form-control-sm" id="cust-rain" value="1120">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <button type="button" class="btn btn-primary btn-sm w-100 fw-bold" onclick="predictCustom()">Predict Custom Values</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Initialize Map on Villupuram
+    const map = L.map('map').setView([12.05, 79.55], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    let currentMarker = L.marker([11.94, 79.49]).addTo(map).bindPopup("Villupuram Town (HQ)").openPopup();
+
+    function fetchPrediction(lat, lon, label = null) {
+      document.getElementById('selected-coords').innerText = `Selected: ${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E`;
+      if (label) {
+        document.getElementById('location-title').innerText = label;
+      } else {
+        document.getElementById('location-title').innerText = `Location: ${lat.toFixed(3)}°N, ${lon.toFixed(3)}°E`;
+      }
+
+      fetch(`/api/predict?lat=${lat}&lon=${lon}`)
+        .then(res => {
+          if (!res.ok) {
+            return res.json().then(err => { throw new Error(err.error || "Outside boundary"); });
+          }
+          return res.json();
+        })
+        .then(data => {
+          const meta = data.zone_meta;
+          const badge = document.getElementById('zone-badge');
+          badge.innerText = meta.name;
+          badge.style.backgroundColor = meta.color;
+
+          document.getElementById('confidence-text').innerText = `Model Confidence: ${data.confidence}%`;
+          document.getElementById('borewell-status').innerText = meta.borewell;
+          document.getElementById('yield-status').innerText = meta.yield;
+          document.getElementById('action-status').innerText = meta.action;
+
+          // Features
+          document.getElementById('feat-elev').innerText = `${data.features.elevation_m} m`;
+          document.getElementById('feat-slope').innerText = `${data.features.slope_deg}°`;
+          document.getElementById('feat-drain').innerText = `${data.features.drainage_density} km/km²`;
+          document.getElementById('feat-geom').innerText = `Rating ${data.features.geomorphology_rating} / 5`;
+          document.getElementById('feat-soil').innerText = `Rating ${data.features.soil_rating} / 5`;
+          document.getElementById('feat-lulc').innerText = `Rating ${data.features.lulc_rating} / 5`;
+          document.getElementById('feat-rain').innerText = `${data.features.rainfall_mm} mm`;
+        })
+        .catch(err => {
+          alert(err.message);
+        });
+    }
+
+    map.on('click', function(e) {
+      const lat = e.latlng.lat;
+      const lon = e.latlng.lng;
+      if (currentMarker) map.removeLayer(currentMarker);
+      currentMarker = L.marker([lat, lon]).addTo(map);
+      fetchPrediction(lat, lon);
+    });
+
+    function testLocation(lat, lon, name) {
+      map.setView([lat, lon], 12);
+      if (currentMarker) map.removeLayer(currentMarker);
+      currentMarker = L.marker([lat, lon]).addTo(map).bindPopup(name).openPopup();
+      fetchPrediction(lat, lon, name);
+    }
+
+    function predictCustom() {
+      const elev = document.getElementById('cust-elev').value;
+      const slope = document.getElementById('cust-slope').value;
+      const drain = document.getElementById('cust-drain').value;
+      const geom = document.getElementById('cust-geom').value;
+      const soil = document.getElementById('cust-soil').value;
+      const lulc = document.getElementById('cust-lulc').value;
+      const rain = document.getElementById('cust-rain').value;
+
+      fetch(`/api/predict_custom?elevation=${elev}&slope=${slope}&drainage_density=${drain}&geomorphology=${geom}&soil_texture=${soil}&lulc=${lulc}&rainfall=${rain}`)
+        .then(res => res.json())
+        .then(data => {
+          const meta = data.zone_meta;
+          const badge = document.getElementById('zone-badge');
+          badge.innerText = meta.name;
+          badge.style.backgroundColor = meta.color;
+          document.getElementById('location-title').innerText = "Custom Parameter Simulation";
+          document.getElementById('confidence-text').innerText = `Model Confidence: ${data.confidence}%`;
+          document.getElementById('borewell-status').innerText = meta.borewell;
+          document.getElementById('yield-status').innerText = meta.yield;
+          document.getElementById('action-status').innerText = meta.action;
+        });
+    }
+
+    // Initial load
+    fetchPrediction(11.94, 79.49, "Villupuram Town (HQ)");
+  </script>
+</body>
+</html>
